@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Construction Inventory</title>
+  <style>
+    :root {
+      --bg: #f6f6f7;
+      --card: #ffffff;
+      --soft: #f1f2f4;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #1f2937;
+      --accent: #3730a3;
+      --accent-soft: #eef2ff;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --border: #e5e7eb;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN */
+    .login-wrapper {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px; background: var(--bg);
+    }
+    .login-card {
+      width: 100%; max-width: 380px; background: var(--card);
+      padding: 30px 26px; border-radius: 12px; border: 1px solid var(--border);
+    }
+    .brand-title { font-size: 18px; font-weight: 700; margin: 0 0 22px; color: var(--text); }
+
+    .role-select { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .role-btn {
+      padding: 11px 10px; border: 1px solid var(--border); border-radius: 8px;
+      background: #fff; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted);
+    }
+    .role-btn.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+    /* LAYOUT */
+    .app-shell { display: flex; flex-direction: column; min-height: 100vh; }
+    .sidebar { display: none; }
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      background: var(--card); padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
+    }
+    .topbar h1 { font-size: 16px; margin: 0; font-weight: 700; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .role-pill {
+      font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px;
+      background: var(--soft); color: var(--text); border: 1px solid var(--border);
+    }
+
+    .content {
+      flex: 1; padding: 18px; padding-bottom: 80px;
+      max-width: 1180px; width: 100%; margin: 0 auto;
+    }
+
+    /* FORMS & BUTTONS */
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #374151; }
+    .input, .select, .textarea {
+      width: 100%; padding: 9px 11px; border: 1px solid #d1d5db;
+      border-radius: 6px; background: #fff; font-size: 13px; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--primary); }
+    .btn {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 6px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .btn-dark { background: var(--primary); color: #fff; }
+    .btn-dark:hover { background: #111827; }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; width: auto; }
+
+    /* CARDS & GRIDS */
+    .card {
+      background: var(--card); border-radius: 10px; padding: 16px;
+      border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .grid-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    .grid-photos { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px;
+    }
+    .stat-card .label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .stat-card .val { font-size: 22px; font-weight: 700; color: var(--text); margin: 4px 0 0; }
+
+    /* CONTROL CHART */
+    .chart-box { width: 100%; overflow-x: auto; padding-top: 6px; }
+    .chart-legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; margin-bottom: 10px; color: #374151; }
+    .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+    .status-banner {
+      padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-top: 12px;
+      border: 1px solid var(--border);
+    }
+    .status-banner.ok { background: var(--success-soft); color: var(--success); border-color: #bbf7d0; }
+    .status-banner.warn { background: var(--warning-soft); color: var(--warning); border-color: #fde68a; }
+    .status-banner.late { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
+
+    /* MATERIAL CARDS */
+    .mat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mat-card {
+      background: var(--soft); border: 1px solid var(--border);
+      border-radius: 8px; padding: 11px; cursor: pointer;
+    }
+    .mat-card.active { border-color: var(--primary); background: #fff; box-shadow: inset 0 0 0 1px var(--primary); }
+    .mat-card .name { font-size: 13px; font-weight: 600; }
+    .mat-card .code { font-size: 11px; color: var(--muted); }
+    .mat-card .stock { font-size: 12px; margin-top: 6px; font-weight: 600; }
+
+    .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .toggle-btn {
+      padding: 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: #fff; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--muted);
+    }
+    .toggle-btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--soft); font-weight: 600; font-size: 12px; color: #374151; }
+    tr:last-child td { border-bottom: none; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .badge-in { background: var(--success-soft); color: var(--success); }
+    .badge-out { background: var(--danger-soft); color: var(--danger); }
+    .badge-warn { background: var(--warning-soft); color: var(--warning); }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: none; }
+    .list-title { font-size: 13px; font-weight: 600; }
+    .list-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .absen-btns { display: flex; gap: 4px; }
+    .absen-btn {
+      padding: 5px 10px; font-size: 11px; font-weight: 600;
+      border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer;
+    }
+    .absen-btn.hadir.active { background: var(--success); color: #fff; border-color: var(--success); }
+    .absen-btn.izin.active { background: var(--warning); color: #fff; border-color: var(--warning); }
+    .absen-btn.alpa.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .timeline-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 12px;
+    }
+    .timeline-row:last-child { border-bottom: none; }
+    .total-strip {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--soft); padding: 9px 12px; border-radius: 6px;
+      margin-top: 8px; font-size: 12px; font-weight: 700;
+    }
+
+    .photo-preview, .report-photo {
+      width: 100%; height: 180px; object-fit: cover;
+      border-radius: 6px; border: 1px solid var(--border); margin-bottom: 8px;
+    }
+
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 10px 0; z-index: 30;
+    }
+    .nav-item {
+      background: none; border: none; cursor: pointer;
+      font-size: 12px; color: var(--muted); font-weight: 600; padding: 4px 0;
+    }
+    .nav-item.active { color: var(--primary); }
+
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px;
+    }
+    .section-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: #374151; }
+    .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; }
+    .hidden { display: none !important; }
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: var(--primary); color: #fff; padding: 9px 16px; border-radius: 6px;
+      font-size: 13px; font-weight: 600; z-index: 100;
+    }
+
+    @media (min-width: 840px) {
+      .app-shell { flex-direction: row; }
+      .bottom-nav { display: none; }
+      .content { padding: 24px 28px; padding-bottom: 36px; }
+
+      .sidebar {
+        display: flex; flex-direction: column; width: 220px;
+        background: #111827; color: #f9fafb; padding: 20px 14px;
+        position: sticky; top: 0; height: 100vh; flex-shrink: 0;
+      }
+      .sidebar-brand {
+        font-weight: 700; font-size: 14px;
+        padding: 4px 8px 16px; border-bottom: 1px solid #374151; margin-bottom: 14px;
+      }
+      .side-link {
+        background: none; border: none; color: #d1d5db;
+        padding: 10px 12px; border-radius: 6px; font-size: 13px; font-weight: 500;
+        cursor: pointer; text-align: left; width: 100%; margin-bottom: 4px;
+      }
+      .side-link:hover { background: #1f2937; color: #fff; }
+      .side-link.active { background: #374151; color: #fff; font-weight: 600; }
+      .sidebar-footer {
+        margin-top: auto; padding-top: 14px; border-top: 1px solid #374151;
+        font-size: 12px; color: #9ca3af;
+      }
+
+      .grid-stats { grid-template-columns: repeat(4, 1fr); }
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-photos { grid-template-columns: repeat(3, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- LOGIN -->
+  <div id="login-screen" class="login-wrapper">
+    <div class="login-card">
+      <h1 class="brand-title">Construction Inventory</h1>
+
+      <div class="role-select">
+        <button id="role-office" class="role-btn active" onclick="pickRole('office')">Site Kantor</button>
+        <button id="role-field" class="role-btn" onclick="pickRole('field')">Site Proyek</button>
+      </div>
+
+      <div class="form-group">
+        <label>Email</label>
+        <input id="login-email" class="input" type="email" value="kantor@proyek.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input id="login-pass" class="input" type="password" value="123" />
+      </div>
+      <button class="btn btn-dark" onclick="handleLogin()">Login</button>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="main-app" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand" id="side-role-title">Site Kantor</div>
+      <button class="side-link active office-only" data-tab="control" onclick="switchTab('control')">Grafik Kontrol</button>
+      <button class="side-link" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="side-link field-only" data-tab="transactions" onclick="switchTab('transactions')">Mutasi Material</button>
+      <button class="side-link" data-tab="attendance" onclick="switchTab('attendance')">Absensi & Foto</button>
+      <button class="side-link office-only" data-tab="reports" onclick="switchTab('reports')">Laporan</button>
+      <div class="sidebar-footer">
+        <div id="side-user" style="color:#f3f4f6; margin-bottom:8px;">kantor</div>
+        <button class="btn btn-soft btn-sm" style="width:100%; margin-bottom:6px; background:#1f2937; color:#f3f4f6; border-color:#374151;" onclick="switchRoleLive()">Ganti Site</button>
+        <button class="btn btn-soft btn-sm" style="width:100%; background:#1f2937; color:#f3f4f6; border-color:#374151;" onclick="handleLogout()">Keluar</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 id="page-title">Grafik Kontrol</h1>
+        <div class="topbar-actions">
+          <span id="role-pill" class="role-pill">Site Kantor</span>
+          <button class="btn btn-soft btn-sm" onclick="switchRoleLive()">Ganti Site</button>
+          <button class="btn btn-soft btn-sm" onclick="handleLogout()">Keluar</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- GRAFIK KONTROL (SITE KANTOR) -->
+        <section id="tab-control">
+          <div class="grid-stats">
+            <div class="stat-card">
+              <div class="label">Target</div>
+              <div class="val" id="ctrl-target">0%</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Aktual</div>
+              <div class="val" id="ctrl-actual">0%</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Deviasi</div>
+              <div class="val" id="ctrl-dev">0%</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Status</div>
+              <div class="val" id="ctrl-status-text" style="font-size:18px;">-</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-head" style="margin-top:0;">
+              <h3>Kurva S</h3>
+              <button class="btn btn-soft btn-sm" onclick="resetScheduleData()">Reset</button>
+            </div>
+            <div class="chart-legend">
+              <span><i class="legend-dot" style="background:#9ca3af;"></i>Target</span>
+              <span><i class="legend-dot" style="background:#3730a3;"></i>Aktual</span>
+              <span><i class="legend-dot" style="background:#b91c1c;"></i>Terlambat</span>
+            </div>
+            <div class="chart-box" id="control-chart-svg"></div>
+            <div id="decision-banner" class="status-banner ok"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-head" style="margin-top:0;">
+              <h3>Progres Mingguan</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Minggu</th>
+                    <th>Fase</th>
+                    <th>Target (%)</th>
+                    <th>Aktual (%)</th>
+                    <th>Deviasi</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="schedule-table-body"></tbody>
+              </table>
+            </div>
+            <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+              <button class="btn btn-dark btn-sm" onclick="saveScheduleInputs()">Simpan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- DASHBOARD -->
+        <section id="tab-dashboard" class="hidden">
+          <div class="grid-stats">
+            <div class="stat-card">
+              <div class="label">Jenis Material</div>
+              <div class="val" id="stat-types">4</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Mutasi Hari Ini</div>
+              <div class="val" id="stat-today">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Hadir</div>
+              <div class="val" id="stat-hadir">0/0</div>
+            </div>
+            <div class="stat-card">
+              <div class="label">Stok Minimum</div>
+              <div class="val" id="stat-alerts">0</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-head" style="margin-top:0;"><h3>Stok Minimum</h3></div>
+              <div id="alerts-box"></div>
+            </div>
+            <div class="card">
+              <div class="section-head" style="margin-top:0;">
+                <h3>Absensi Hari Ini</h3>
+                <button class="btn btn-soft btn-sm" onclick="switchTab('attendance')">Kelola</button>
+              </div>
+              <div id="absen-summary"></div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h3>Foto Progres Terbaru</h3>
+            <button class="btn btn-soft btn-sm" onclick="switchTab('attendance')">Semua</button>
+          </div>
+          <div id="dashboard-photo-grid" class="grid-photos"></div>
+        </section>
+
+        <!-- MUTASI MATERIAL (SITE PROYEK) -->
+        <section id="tab-transactions" class="hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="toggle-row">
+                <button id="btn-in" class="toggle-btn active" onclick="setTxType('IN')">Stok Masuk</button>
+                <button id="btn-out" class="toggle-btn" onclick="setTxType('OUT')">Stok Keluar</button>
+              </div>
+              <div class="mat-grid" id="material-cards"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-head" style="margin-top:0;"><h3>Input Mutasi</h3></div>
+              <div class="form-group">
+                <label>Material</label>
+                <input id="tx-material-name" class="input" type="text" placeholder="Pilih material" readonly />
+              </div>
+              <div class="form-group">
+                <label>Jumlah</label>
+                <input id="tx-qty" class="input" type="number" min="1" placeholder="0" />
+              </div>
+              <div class="form-group">
+                <label>Keterangan</label>
+                <input id="tx-note" class="input" type="text" placeholder="Opsional" />
+              </div>
+              <button class="btn btn-dark" onclick="submitTransaction()">Simpan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABSENSI & FOTO -->
+        <section id="tab-attendance" class="hidden">
+          <div class="grid-2">
+            <div class="card">
+              <div class="section-head" style="margin-top:0;">
+                <h3>Absensi (<span id="today-label"></span>)</h3>
+              </div>
+              <div style="display:flex; gap:8px; margin-bottom:12px;">
+                <input id="worker-name" class="input" type="text" placeholder="Nama pekerja" />
+                <select id="worker-role" class="select" style="max-width:110px;">
+                  <option value="Mandor">Mandor</option>
+                  <option value="Tukang">Tukang</option>
+                  <option value="Kenek">Kenek</option>
+                  <option value="MEP">MEP</option>
+                </select>
+                <button class="btn btn-dark btn-sm" onclick="addWorker()">Tambah</button>
+              </div>
+              <div id="worker-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="section-head" style="margin-top:0;"><h3>Dokumentasi Harian</h3></div>
+              <div class="form-group">
+                <label>Proyek</label>
+                <input id="log-project" class="input" type="text" placeholder="Nama proyek" />
+              </div>
+              <div class="form-group">
+                <label>Lantai / Area</label>
+                <input id="log-floor" class="input" type="text" placeholder="Contoh: Lantai 2" />
+              </div>
+              <div class="form-group">
+                <label>Pekerjaan</label>
+                <textarea id="log-work" class="textarea" rows="2" placeholder="Ringkasan pekerjaan"></textarea>
+              </div>
+              <div class="form-group">
+                <label>Foto</label>
+                <input id="log-photo" class="input" type="file" accept="image/*" onchange="previewPhoto(event)" />
+                <img id="photo-preview" class="photo-preview hidden" alt="Preview" />
+              </div>
+              <button class="btn btn-dark" onclick="saveDailyWorkLog()">Simpan</button>
+            </div>
+          </div>
+
+          <div class="section-head"><h3>Riwayat Foto</h3></div>
+          <div id="work-log-list" class="grid-photos"></div>
+        </section>
+
+        <!-- LAPORAN (SITE KANTOR) -->
+        <section id="tab-reports" class="hidden">
+          <div class="card">
+            <div class="grid-2" style="align-items:end;">
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <div style="flex:1; min-width:140px;">
+                  <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Tanggal</label>
+                  <input id="filter-date" class="input" type="date" onchange="renderReports()" />
+                </div>
+                <div style="flex:1; min-width:150px;">
+                  <label style="font-size:12px; font-weight:600; display:block; margin-bottom:4px;">Material</label>
+                  <select id="filter-material" class="select" onchange="renderReports()">
+                    <option value="ALL">Semua</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button class="btn btn-soft" onclick="resetFilters()">Reset</button>
+                <button class="btn btn-dark" onclick="exportCSV()">Export CSV</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head"><h3>Riwayat per Material</h3></div>
+          <div id="material-accumulation-box" class="grid-2"></div>
+
+          <div class="section-head"><h3>Log Mutasi</h3></div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Waktu</th>
+                  <th>Kode</th>
+                  <th>Material</th>
+                  <th>Tipe</th>
+                  <th>Jumlah</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active office-only" data-tab="control" onclick="switchTab('control')">Kontrol</button>
+      <button class="nav-item" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="nav-item field-only" data-tab="transactions" onclick="switchTab('transactions')">Mutasi</button>
+      <button class="nav-item" data-tab="attendance" onclick="switchTab('attendance')">Absen</button>
+    </nav>
+  </div>
+
+  <script>
+    const DEFAULT_MATERIALS = [
+      { id: 'MAT-001', name: 'Cement', stock: 45, min: 20, unit: 'Sak' },
+      { id: 'MAT-014', name: 'Reinforcement Steel', stock: 12, min: 15, unit: 'Batang' },
+      { id: 'MAT-022', name: 'Red Bricks', stock: 200, min: 300, unit: 'Pcs' },
+      { id: 'MAT-033', name: 'Sand', stock: 4, min: 5, unit: 'M3' },
+    ];
+
+    const DEFAULT_TRANSACTIONS = [
+      {
+        id: 1, date: new Date().toISOString().split('T')[0], time: '08:00',
+        materialId: 'MAT-022', materialName: 'Red Bricks', type: 'IN',
+        qty: 200, unit: 'Pcs', note: 'Stok awal'
+      }
+    ];
+
+    const DEFAULT_WORKERS = [
+      { id: 1, name: 'Budi Santoso', role: 'Mandor' },
+      { id: 2, name: 'Andi Wijaya', role: 'Tukang' },
+      { id: 3, name: 'Dedi Kurniawan', role: 'MEP' },
+      { id: 4, name: 'Rizal Pratama', role: 'Kenek' },
+    ];
+
+    const DEFAULT_SCHEDULE = [
+      { week: 'M1', phase: 'Persiapan & Galian', target: 10, actual: 10 },
+      { week: 'M2', phase: 'Pondasi & Sloof', target: 25, actual: 24 },
+      { week: 'M3', phase: 'Struktur Kolom Lt.1', target: 45, actual: 38 },
+      { week: 'M4', phase: 'Pasang Bata & MEP', target: 65, actual: 56 },
+      { week: 'M5', phase: 'Dak & Struktur Lt.2', target: 85, actual: null },
+      { week: 'M6', phase: 'Finishing', target: 100, actual: null },
+    ];
+
+    const todayStr = () => new Date().toISOString().split('T')[0];
+
+    let materials = JSON.parse(localStorage.getItem('ci_materials_v5')) || DEFAULT_MATERIALS;
+    let transactions = JSON.parse(localStorage.getItem('ci_transactions_v5')) || DEFAULT_TRANSACTIONS;
+    let workers = JSON.parse(localStorage.getItem('ci_workers_v5')) || DEFAULT_WORKERS;
+    let attendance = JSON.parse(localStorage.getItem('ci_attendance_v5')) || {};
+    let workLogs = JSON.parse(localStorage.getItem('ci_worklogs_v5')) || [];
+    let schedule = JSON.parse(localStorage.getItem('ci_schedule_v5')) || DEFAULT_SCHEDULE;
+
+    let currentRole = 'office';
+    let currentTxType = 'IN';
+    let selectedMatId = null;
+    let tempPhotoBase64 = '';
+
+    function saveData() {
+      localStorage.setItem('ci_materials_v5', JSON.stringify(materials));
+      localStorage.setItem('ci_transactions_v5', JSON.stringify(transactions));
+      localStorage.setItem('ci_workers_v5', JSON.stringify(workers));
+      localStorage.setItem('ci_attendance_v5', JSON.stringify(attendance));
+      localStorage.setItem('ci_worklogs_v5', JSON.stringify(workLogs));
+      localStorage.setItem('ci_schedule_v5', JSON.stringify(schedule));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function pickRole(role) {
+      currentRole = role;
+      document.getElementById('role-office').classList.toggle('active', role === 'office');
+      document.getElementById('role-field').classList.toggle('active', role === 'field');
+      document.getElementById('login-email').value = role === 'office' ? 'kantor@proyek.com' : 'proyek@proyek.com';
+    }
+
+    function applyRoleUI() {
+      const isOffice = currentRole === 'office';
+      document.querySelectorAll('.office-only').forEach(el => el.classList.toggle('hidden', !isOffice));
+      document.querySelectorAll('.field-only').forEach(el => el.classList.toggle('hidden', isOffice));
+      document.getElementById('side-role-title').textContent = isOffice ? 'Site Kantor' : 'Site Proyek';
+      document.getElementById('role-pill').textContent = isOffice ? 'Site Kantor' : 'Site Proyek';
+      switchTab(isOffice ? 'control' : 'transactions');
+    }
+
+    function switchRoleLive() {
+      currentRole = currentRole === 'office' ? 'field' : 'office';
+      applyRoleUI();
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pass = document.getElementById('login-pass').value.trim();
+      if (!email || !pass) return showToast('Isi email dan password');
+      document.getElementById('side-user').textContent = email.split('@')[0];
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      applyRoleUI();
+    }
+
+    function handleLogout() {
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      ['control', 'dashboard', 'transactions', 'attendance', 'reports'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-item, .side-link').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      const titles = {
+        control: 'Grafik Kontrol',
+        dashboard: 'Dashboard',
+        transactions: 'Mutasi Material',
+        attendance: 'Absensi & Foto',
+        reports: 'Laporan'
+      };
+      document.getElementById('page-title').textContent = titles[tab];
+      renderAll();
+    }
+
+    function renderControlChart() {
+      const lastActualIdx = [...schedule].map((s, i) => s.actual !== null && s.actual !== '' ? i : -1).filter(i => i >= 0).pop();
+      const latest = lastActualIdx >= 0 ? schedule[lastActualIdx] : { week: '-', target: 0, actual: 0 };
+      const dev = latest.actual - latest.target;
+
+      document.getElementById('ctrl-target').textContent = `${latest.target}%`;
+      document.getElementById('ctrl-actual').textContent = `${latest.actual}%`;
+      const devEl = document.getElementById('ctrl-dev');
+      devEl.textContent = `${dev > 0 ? '+' : ''}${dev}%`;
+      devEl.style.color = dev < -5 ? 'var(--danger)' : dev < 0 ? 'var(--warning)' : 'var(--success)';
+
+      const banner = document.getElementById('decision-banner');
+      const statusText = document.getElementById('ctrl-status-text');
+
+      if (dev >= 0) {
+        statusText.textContent = 'Sesuai Jadwal';
+        statusText.style.color = 'var(--success)';
+        banner.className = 'status-banner ok';
+        banner.textContent = `Minggu ${latest.week}: sesuai jadwal (${latest.actual}% vs target ${latest.target}%).`;
+      } else if (dev >= -5) {
+        statusText.textContent = 'Waspada';
+        statusText.style.color = 'var(--warning)';
+        banner.className = 'status-banner warn';
+        banner.textContent = `Minggu ${latest.week}: tertinggal ${Math.abs(dev)}%. Cek laporan foto dan absensi lapangan.`;
+      } else {
+        statusText.textContent = 'Terlambat';
+        statusText.style.color = 'var(--danger)';
+        banner.className = 'status-banner late';
+        banner.textContent = `Minggu ${latest.week}: terlambat ${Math.abs(dev)}% dari target. Evaluasi tenaga kerja dan stok material.`;
+      }
+
+      const W = 720, H = 250, padL = 44, padR = 24, padT = 20, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xStep = plotW / (schedule.length - 1);
+      const yPos = v => padT + plotH - (v / 100) * plotH;
+
+      let gridHtml = '';
+      [0, 25, 50, 75, 100].forEach(val => {
+        const y = yPos(val);
+        gridHtml += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e5e7eb" stroke-dasharray="4 4"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#6b7280">${val}%</text>`;
+      });
+
+      const targetPts = schedule.map((s, i) => `${padL + i * xStep},${yPos(s.target)}`).join(' ');
+      const actualPtsArr = schedule.map((s, i) => s.actual !== null && s.actual !== '' ? { x: padL + i * xStep, y: yPos(s.actual), v: s.actual, t: s.target } : null).filter(Boolean);
+      const actualPts = actualPtsArr.map(p => `${p.x},${p.y}`).join(' ');
+
+      const labelsHtml = schedule.map((s, i) => `<text x="${padL + i * xStep}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#374151">${s.week}</text>`).join('');
+      const targetDots = schedule.map((s, i) => `<circle cx="${padL + i * xStep}" cy="${yPos(s.target)}" r="4" fill="#9ca3af"/>`).join('');
+      const actualDots = actualPtsArr.map(p => {
+        const color = p.v < p.t - 5 ? '#b91c1c' : '#3730a3';
+        return `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${color}" stroke="#fff" stroke-width="2"/>
+                <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="${color}">${p.v}%</text>`;
+      }).join('');
+
+      document.getElementById('control-chart-svg').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; min-width:520px; height:auto; display:block;">
+          ${gridHtml}
+          <polyline fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5 4" points="${targetPts}"/>
+          ${actualPts ? `<polyline fill="none" stroke="#3730a3" stroke-width="2.5" points="${actualPts}"/>` : ''}
+          ${targetDots}${actualDots}${labelsHtml}
+        </svg>
+      `;
+
+      document.getElementById('schedule-table-body').innerHTML = schedule.map((s, i) => {
+        const hasVal = s.actual !== null && s.actual !== '';
+        const d = hasVal ? s.actual - s.target : null;
+        let badge = `<span class="badge" style="background:var(--soft); color:var(--muted);">-</span>`;
+        if (hasVal) {
+          if (d >= 0) badge = `<span class="badge badge-in">Sesuai</span>`;
+          else if (d >= -5) badge = `<span class="badge badge-warn">Waspada</span>`;
+          else badge = `<span class="badge badge-out">Terlambat</span>`;
+        }
+        return `
+          <tr>
+            <td><strong>${s.week}</strong></td>
+            <td>${s.phase}</td>
+            <td><input type="number" min="0" max="100" class="input sch-target" data-idx="${i}" value="${s.target}" style="width:76px; padding:5px 8px;" /></td>
+            <td><input type="number" min="0" max="100" class="input sch-actual" data-idx="${i}" value="${hasVal ? s.actual : ''}" placeholder="-" style="width:76px; padding:5px 8px;" /></td>
+            <td style="font-weight:600; color:${d === null ? '#9ca3af' : d < -5 ? 'var(--danger)' : d < 0 ? 'var(--warning)' : 'var(--success)'}">${d === null ? '-' : (d > 0 ? '+' : '') + d + '%'}</td>
+            <td>${badge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function saveScheduleInputs() {
+      document.querySelectorAll('.sch-target').forEach(inp => {
+        schedule[inp.dataset.idx].target = Math.min(100, Math.max(0, parseInt(inp.value) || 0));
+      });
+      document.querySelectorAll('.sch-actual').forEach(inp => {
+        schedule[inp.dataset.idx].actual = inp.value === '' ? null : Math.min(100, Math.max(0, parseInt(inp.value) || 0));
+      });
+      saveData();
+      renderControlChart();
+      showToast('Data disimpan');
+    }
+
+    function resetScheduleData() {
+      schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+      saveData();
+      renderControlChart();
+    }
+
+    function renderDashboard() {
+      const today = todayStr();
+      const todayTx = transactions.filter(tx => tx.date === today);
+      const lowStock = materials.filter(m => m.stock <= m.min);
+      const todayAtt = attendance[today] || {};
+      const hadir = workers.filter(w => todayAtt[w.id] === 'Hadir').length;
+      const izin = workers.filter(w => todayAtt[w.id] === 'Izin').length;
+      const alpa = workers.filter(w => todayAtt[w.id] === 'Alpa').length;
+
+      document.getElementById('stat-types').textContent = materials.length;
+      document.getElementById('stat-today').textContent = todayTx.length;
+      document.getElementById('stat-hadir').textContent = `${hadir}/${workers.length}`;
+      document.getElementById('stat-alerts').textContent = lowStock.length;
+
+      document.getElementById('alerts-box').innerHTML = lowStock.length === 0
+        ? `<div class="empty">Tidak ada stok di bawah batas minimum.</div>`
+        : lowStock.map(m => `
+          <div class="list-item">
+            <div>
+              <div class="list-title">${m.name} (${m.id})</div>
+              <div class="list-sub">Sisa: ${m.stock} ${m.unit} / Min: ${m.min} ${m.unit}</div>
+            </div>
+            <span class="badge badge-warn">Reorder</span>
+          </div>
+        `).join('');
+
+      document.getElementById('absen-summary').innerHTML = `
+        <div style="display:flex; justify-content:space-around; text-align:center; padding:8px 0;">
+          <div><div style="font-size:20px; font-weight:700; color:var(--success);">${hadir}</div><div style="font-size:11px; color:var(--muted);">Hadir</div></div>
+          <div><div style="font-size:20px; font-weight:700; color:var(--warning);">${izin}</div><div style="font-size:11px; color:var(--muted);">Izin</div></div>
+          <div><div style="font-size:20px; font-weight:700; color:var(--danger);">${alpa}</div><div style="font-size:11px; color:var(--muted);">Alpa</div></div>
+          <div><div style="font-size:20px; font-weight:700;">${workers.length}</div><div style="font-size:11px; color:var(--muted);">Total</div></div>
+        </div>
+      `;
+
+      document.getElementById('dashboard-photo-grid').innerHTML = workLogs.slice(0, 3).map(log => `
+        <div class="card" style="margin-bottom:0;">
+          ${log.photo ? `<img src="${log.photo}" class="report-photo" alt="Foto Proyek" />` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="font-size:13px;">${log.project}</strong>
+            <span class="badge badge-in">${log.floor}</span>
+          </div>
+          <div style="font-size:12px; margin-bottom:4px;">${log.work}</div>
+          <div style="font-size:11px; color:var(--muted);">${log.date} · ${log.time}</div>
+        </div>
+      `).join('') || `<div class="card" style="grid-column:1/-1;"><div class="empty">Belum ada dokumentasi foto.</div></div>`;
+    }
+
+    function setTxType(type) {
+      currentTxType = type;
+      document.getElementById('btn-in').classList.toggle('active', type === 'IN');
+      document.getElementById('btn-out').classList.toggle('active', type === 'OUT');
+    }
+
+    function selectMaterial(id) {
+      selectedMatId = id;
+      const mat = materials.find(m => m.id === id);
+      document.getElementById('tx-material-name').value = mat ? `${mat.name} (${mat.id})` : '';
+      renderMaterialCards();
+    }
+
+    function renderMaterialCards() {
+      document.getElementById('material-cards').innerHTML = materials.map(m => `
+        <div class="mat-card ${selectedMatId === m.id ? 'active' : ''}" onclick="selectMaterial('${m.id}')">
+          <div class="name">${m.name}</div>
+          <div class="code">${m.id}</div>
+          <div class="stock" style="color:${m.stock <= m.min ? 'var(--danger)' : 'var(--text)'}">${m.stock} ${m.unit}</div>
+        </div>
+      `).join('');
+    }
+
+    function submitTransaction() {
+      if (!selectedMatId) return showToast('Pilih material terlebih dahulu');
+      const qty = parseInt(document.getElementById('tx-qty').value);
+      const note = document.getElementById('tx-note').value.trim();
+      if (!qty || qty <= 0) return showToast('Masukkan jumlah yang valid');
+      const mat = materials.find(m => m.id === selectedMatId);
+      if (currentTxType === 'OUT' && mat.stock < qty) return showToast(`Stok tidak cukup (${mat.stock} ${mat.unit})`);
+
+      mat.stock = currentTxType === 'IN' ? mat.stock + qty : mat.stock - qty;
+      transactions.unshift({
+        id: Date.now(), date: todayStr(),
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        materialId: mat.id, materialName: mat.name, type: currentTxType, qty, unit: mat.unit, note: note || '-'
+      });
+      saveData();
+      document.getElementById('tx-qty').value = '';
+      document.getElementById('tx-note').value = '';
+      showToast('Mutasi disimpan');
+      renderAll();
+    }
+
+    function renderAttendance() {
+      const today = todayStr();
+      document.getElementById('today-label').textContent = today;
+      const todayAtt = attendance[today] || {};
+      document.getElementById('worker-list').innerHTML = workers.map(w => {
+        const status = todayAtt[w.id] || '';
+        return `
+          <div class="list-item">
+            <div><div class="list-title">${w.name}</div><div class="list-sub">${w.role}</div></div>
+            <div class="absen-btns">
+              <button class="absen-btn hadir ${status === 'Hadir' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Hadir')">H</button>
+              <button class="absen-btn izin ${status === 'Izin' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Izin')">I</button>
+              <button class="absen-btn alpa ${status === 'Alpa' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Alpa')">A</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('work-log-list').innerHTML = workLogs.map(log => `
+        <div class="card" style="margin-bottom:0;">
+          ${log.photo ? `<img src="${log.photo}" class="report-photo" alt="Foto Proyek" />` : ''}
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+            <strong style="font-size:13px;">${log.project}</strong>
+            <span class="badge badge-in">${log.floor}</span>
+          </div>
+          <div style="font-size:12px; margin-bottom:6px;">${log.work}</div>
+          <div style="font-size:11px; color:var(--muted);">${log.date} · ${log.time}</div>
+        </div>
+      `).join('') || `<div class="card" style="grid-column:1/-1;"><div class="empty">Belum ada dokumentasi foto.</div></div>`;
+    }
+
+    function markAttendance(workerId, status) {
+      const today = todayStr();
+      if (!attendance[today]) attendance[today] = {};
+      attendance[today][workerId] = status;
+      saveData();
+      renderAttendance();
+      renderDashboard();
+    }
+
+    function addWorker() {
+      const name = document.getElementById('worker-name').value.trim();
+      const role = document.getElementById('worker-role').value;
+      if (!name) return showToast('Masukkan nama pekerja');
+      workers.push({ id: Date.now(), name, role });
+      document.getElementById('worker-name').value = '';
+      saveData();
+      renderAttendance();
+      showToast('Pekerja ditambahkan');
+    }
+
+    function previewPhoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        tempPhotoBase64 = e.target.result;
+        const img = document.getElementById('photo-preview');
+        img.src = tempPhotoBase64;
+        img.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveDailyWorkLog() {
+      const project = document.getElementById('log-project').value.trim();
+      const floor = document.getElementById('log-floor').value.trim();
+      const work = document.getElementById('log-work').value.trim();
+      if (!project || !floor || !work) return showToast('Lengkapi proyek, lantai, dan pekerjaan');
+
+      workLogs.unshift({
+        id: Date.now(), date: todayStr(),
+        time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+        project, floor, work, photo: tempPhotoBase64
+      });
+      try { saveData(); } catch (err) {
+        showToast('Memori penuh, gunakan foto lebih kecil');
+        workLogs.shift();
+        return;
+      }
+      document.getElementById('log-project').value = '';
+      document.getElementById('log-floor').value = '';
+      document.getElementById('log-work').value = '';
+      document.getElementById('log-photo').value = '';
+      document.getElementById('photo-preview').classList.add('hidden');
+      tempPhotoBase64 = '';
+      showToast('Dokumentasi disimpan');
+      renderAll();
+    }
+
+    function renderReports() {
+      const fSelect = document.getElementById('filter-material');
+      if (fSelect.options.length === 1) {
+        materials.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = `${m.name} (${m.id})`;
+          fSelect.appendChild(opt);
+        });
+      }
+      const fDate = document.getElementById('filter-date').value;
+      const fMat = fSelect.value;
+      const filtered = transactions.filter(tx => {
+        if (fDate && tx.date !== fDate) return false;
+        if (fMat !== 'ALL' && tx.materialId !== fMat) return false;
+        return true;
+      });
+
+      const accBox = document.getElementById('material-accumulation-box');
+      const targetMats = fMat === 'ALL' ? materials : materials.filter(m => m.id === fMat);
+      let accHtml = '';
+      targetMats.forEach(m => {
+        const matTxs = transactions.filter(t => t.materialId === m.id && (!fDate || t.date === fDate)).slice().reverse();
+        if (matTxs.length === 0) return;
+        let runningTotal = 0, totalIn = 0, totalOut = 0;
+        const rowsHtml = matTxs.map((t, idx) => {
+          if (t.type === 'IN') { runningTotal += t.qty; totalIn += t.qty; }
+          else { runningTotal -= t.qty; totalOut += t.qty; }
+          const sign = t.type === 'IN' ? '+' : '-';
+          const color = t.type === 'IN' ? 'var(--success)' : 'var(--danger)';
+          return `
+            <div class="timeline-row">
+              <div><strong>#${idx + 1}</strong> ${t.date} (${t.time})<br/><span style="color:var(--muted); font-size:11px;">${t.note}</span></div>
+              <div style="text-align:right;"><strong style="color:${color};">${sign}${t.qty} ${t.unit}</strong><br/><span style="color:var(--muted); font-size:11px;">Saldo: ${runningTotal} ${t.unit}</span></div>
+            </div>
+          `;
+        }).join('');
+        accHtml += `
+          <div class="card" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+              <strong style="font-size:13px;">${m.name} (${m.id})</strong>
+              <span class="badge" style="background:var(--soft); color:var(--text);">In: ${totalIn} | Out: ${totalOut}</span>
+            </div>
+            ${rowsHtml}
+            <div class="total-strip"><span>Total Akhir</span><span>${runningTotal} ${m.unit}</span></div>
+          </div>
+        `;
+      });
+      accBox.innerHTML = accHtml || `<div class="card" style="grid-column:1/-1;"><div class="empty">Belum ada riwayat material.</div></div>`;
+
+      document.getElementById('tx-table-body').innerHTML = filtered.length === 0
+        ? `<tr><td colspan="6" class="empty">Belum ada mutasi tersimpan.</td></tr>`
+        : filtered.map(tx => `
+          <tr>
+            <td>${tx.date} ${tx.time}</td>
+            <td>${tx.materialId}</td>
+            <td><strong>${tx.materialName}</strong></td>
+            <td><span class="badge ${tx.type === 'IN' ? 'badge-in' : 'badge-out'}">${tx.type}</span></td>
+            <td>${tx.qty} ${tx.unit}</td>
+            <td>${tx.note}</td>
+          </tr>
+        `).join('');
+    }
+
+    function resetFilters() {
+      document.getElementById('filter-date').value = '';
+      document.getElementById('filter-material').value = 'ALL';
+      renderReports();
+    }
+
+    function exportCSV() {
+      if (transactions.length === 0) return showToast('Belum ada data');
+      const header = ['Tanggal', 'Jam', 'Kode', 'Material', 'Tipe', 'Jumlah', 'Satuan', 'Catatan'];
+      const rows = transactions.map(t => [t.date, t.time, t.materialId, t.materialName, t.type, t.qty, t.unit, t.note]);
+      const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `laporan-material-${todayStr()}.csv`;
+      a.click();
+    }
+
+    function renderAll() {
+      renderControlChart();
+      renderDashboard();
+      renderMaterialCards();
+      renderAttendance();
+      renderReports();
+    }
+  </script>
+</body>
+</html>
