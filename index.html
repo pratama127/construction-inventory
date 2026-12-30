@@ -50,16 +50,29 @@
     .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 
     .topbar {
-      background: var(--card); padding: 14px 20px;
-      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20;
     }
-    .topbar h1 { font-size: 16px; margin: 0; font-weight: 700; }
-    .topbar-actions { display: flex; align-items: center; gap: 8px; }
+    .topbar h1 { font-size: 16px; margin: 0; font-weight: 700; white-space: nowrap; }
+    .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .mobile-only-actions { display: flex; align-items: center; gap: 6px; }
     .role-pill {
       font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 6px;
       background: var(--soft); color: var(--text); border: 1px solid var(--border);
     }
+    .project-switcher { display: flex; align-items: center; gap: 6px; }
+    .project-select {
+      padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px;
+      background: #fff; font-size: 12px; font-weight: 600; color: var(--text);
+      min-width: 150px; outline: none;
+    }
+    .pic-btn {
+      padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--soft); font-size: 12px; font-weight: 600; color: var(--text);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .pic-btn:hover { background: #e5e7eb; }
 
     .content {
       flex: 1; padding: 18px; padding-bottom: 80px;
@@ -67,7 +80,7 @@
     }
 
     /* FORMS & BUTTONS */
-    .form-group { margin-bottom: 13px; }
+    .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 5px; color: #374151; }
     .input, .select, .textarea {
       width: 100%; padding: 9px 11px; border: 1px solid #d1d5db;
@@ -81,12 +94,20 @@
     .btn-dark { background: var(--primary); color: #fff; }
     .btn-dark:hover { background: #111827; }
     .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 6px 11px; font-size: 12px; width: auto; }
+    .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-danger-soft:hover { background: #fee2e2; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; white-space: nowrap; }
 
     /* CARDS & GRIDS */
     .card {
       background: var(--card); border-radius: 10px; padding: 16px;
       border: 1px solid var(--border); margin-bottom: 14px;
+    }
+    .pic-strip {
+      background: var(--accent-soft); border: 1px solid #c7d2fe; color: #1e1b4b;
+      border-radius: 10px; padding: 12px 16px; margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+      font-size: 13px;
     }
     .grid-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
     .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
@@ -98,6 +119,7 @@
     }
     .stat-card .label { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; }
     .stat-card .val { font-size: 22px; font-weight: 700; color: var(--text); margin: 4px 0 0; }
+    .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     /* CONTROL CHART */
     .chart-box { width: 100%; overflow-x: auto; padding-top: 6px; }
@@ -112,15 +134,15 @@
     .status-banner.late { background: var(--danger-soft); color: var(--danger); border-color: #fecaca; }
 
     /* MATERIAL CARDS */
-    .mat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .mat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
     .mat-card {
       background: var(--soft); border: 1px solid var(--border);
-      border-radius: 8px; padding: 11px; cursor: pointer;
+      border-radius: 8px; padding: 10px; cursor: pointer;
     }
     .mat-card.active { border-color: var(--primary); background: #fff; box-shadow: inset 0 0 0 1px var(--primary); }
     .mat-card .name { font-size: 13px; font-weight: 600; }
     .mat-card .code { font-size: 11px; color: var(--muted); }
-    .mat-card .stock { font-size: 12px; margin-top: 6px; font-weight: 600; }
+    .mat-card .stock { font-size: 12px; margin-top: 5px; font-weight: 600; }
 
     .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
     .toggle-btn {
@@ -132,23 +154,24 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-    th { background: var(--soft); font-weight: 600; font-size: 12px; color: #374151; }
+    th { background: var(--soft); font-weight: 600; font-size: 12px; color: #374151; white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
 
     .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .badge-in { background: var(--success-soft); color: var(--success); }
     .badge-out { background: var(--danger-soft); color: var(--danger); }
     .badge-warn { background: var(--warning-soft); color: var(--warning); }
+    .badge-muted { background: var(--soft); color: var(--muted); }
 
     .list-item {
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 9px 0; border-bottom: 1px solid var(--border);
     }
     .list-item:last-child { border-bottom: none; }
     .list-title { font-size: 13px; font-weight: 600; }
     .list-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .absen-btns { display: flex; gap: 4px; }
+    .absen-btns { display: flex; gap: 4px; align-items: center; }
     .absen-btn {
       padding: 5px 10px; font-size: 11px; font-weight: 600;
       border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer;
@@ -156,6 +179,9 @@
     .absen-btn.hadir.active { background: var(--success); color: #fff; border-color: var(--success); }
     .absen-btn.izin.active { background: var(--warning); color: #fff; border-color: var(--warning); }
     .absen-btn.alpa.active { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    .week-cell { text-align: center; font-weight: 700; font-size: 12px; min-width: 54px; }
+    .week-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .timeline-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -176,7 +202,7 @@
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: var(--card); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(4, 1fr);
+      display: grid; grid-template-columns: repeat(3, 1fr);
       padding: 10px 0; z-index: 30;
     }
     .nav-item {
@@ -186,7 +212,7 @@
     .nav-item.active { color: var(--primary); }
 
     .section-head {
-      display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px;
+      display: flex; justify-content: space-between; align-items: center; margin: 14px 0 8px; flex-wrap: wrap; gap: 8px;
     }
     .section-head h3 { margin: 0; font-size: 13px; font-weight: 700; color: #374151; }
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 16px 0; }
@@ -194,12 +220,24 @@
     .toast {
       position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
       background: var(--primary); color: #fff; padding: 9px 16px; border-radius: 6px;
-      font-size: 13px; font-weight: 600; z-index: 100;
+      font-size: 13px; font-weight: 600; z-index: 200;
+    }
+
+    /* MODAL PENGATURAN PIC */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(17, 24, 39, 0.45);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 150;
+    }
+    .modal-card {
+      width: 100%; max-width: 420px; background: var(--card);
+      border-radius: 12px; padding: 20px; border: 1px solid var(--border);
     }
 
     @media (min-width: 840px) {
       .app-shell { flex-direction: row; }
       .bottom-nav { display: none; }
+      .mobile-only-actions { display: none; }
       .content { padding: 24px 28px; padding-bottom: 36px; }
 
       .sidebar {
@@ -231,6 +269,32 @@
 </head>
 <body>
   <div id="toast" class="toast hidden"></div>
+
+  <!-- MODAL PENGATURAN PIC PROYEK -->
+  <div id="pic-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closePicModal()">
+    <div class="modal-card">
+      <div class="section-head" style="margin-top:0;">
+        <h3 style="font-size:15px;">Pengaturan Penanggung Jawab Proyek</h3>
+        <button class="btn btn-soft btn-sm" onclick="closePicModal()">Tutup</button>
+      </div>
+      <div style="font-size:12px; color:var(--muted); margin-bottom:14px;">
+        Proyek aktif: <strong class="active-project-label" style="color:var(--text);"></strong>
+      </div>
+      <div class="form-group">
+        <label>Nama Penanggung Jawab (PIC)</label>
+        <input id="pic-name-input" class="input" type="text" placeholder="Contoh: Dimas Pratama" />
+      </div>
+      <div class="form-group">
+        <label>Jabatan</label>
+        <input id="pic-role-input" class="input" type="text" placeholder="Contoh: Site Manager / Pengawas" />
+      </div>
+      <div class="form-group">
+        <label>No. HP / WhatsApp</label>
+        <input id="pic-phone-input" class="input" type="text" placeholder="Contoh: 0812-xxxx-xxxx" />
+      </div>
+      <button class="btn btn-dark" onclick="savePicSettings()">Simpan Pengaturan PIC</button>
+    </div>
+  </div>
 
   <!-- LOGIN -->
   <div id="login-screen" class="login-wrapper">
@@ -274,9 +338,20 @@
       <header class="topbar">
         <h1 id="page-title">Grafik Kontrol</h1>
         <div class="topbar-actions">
-          <span id="role-pill" class="role-pill">Site Kantor</span>
-          <button class="btn btn-soft btn-sm" onclick="switchRoleLive()">Ganti Site</button>
-          <button class="btn btn-soft btn-sm" onclick="handleLogout()">Keluar</button>
+          <div class="project-switcher">
+            <select id="project-select" class="project-select" onchange="switchProject(this.value)"></select>
+            <button class="btn btn-dark btn-sm office-only" onclick="addProjectPrompt()">+ Proyek</button>
+          </div>
+          <!-- TOMBOL SETTING / PENANGGUNG JAWAB PROYEK DI POJOK KANAN ATAS -->
+          <button class="pic-btn" onclick="openPicModal()" title="Pengaturan Penanggung Jawab">
+            <span>PIC: <span id="topbar-pic-name">-</span></span>
+          </button>
+          <!-- HANYA MUNCUL DI LAYAR HP -->
+          <div class="mobile-only-actions">
+            <span id="role-pill" class="role-pill">Site Kantor</span>
+            <button class="btn btn-soft btn-sm" onclick="switchRoleLive()">Ganti</button>
+            <button class="btn btn-soft btn-sm" onclick="handleLogout()">Keluar</button>
+          </div>
         </div>
       </header>
 
@@ -304,7 +379,7 @@
 
           <div class="card">
             <div class="section-head" style="margin-top:0;">
-              <h3>Kurva S</h3>
+              <h3>Kurva S — <span class="active-project-label"></span></h3>
               <button class="btn btn-soft btn-sm" onclick="resetScheduleData()">Reset</button>
             </div>
             <div class="chart-legend">
@@ -343,34 +418,49 @@
 
         <!-- DASHBOARD -->
         <section id="tab-dashboard" class="hidden">
+          <div class="pic-strip">
+            <div>
+              <strong>Proyek: <span class="active-project-label"></span></strong> &nbsp;|&nbsp;
+              Penanggung Jawab: <strong id="dash-pic-name">-</strong> (<span id="dash-pic-role">-</span>) &middot; <span id="dash-pic-phone">-</span>
+            </div>
+            <button class="btn btn-soft btn-sm" onclick="openPicModal()">Atur PIC</button>
+          </div>
+
           <div class="grid-stats">
             <div class="stat-card">
-              <div class="label">Jenis Material</div>
-              <div class="val" id="stat-types">4</div>
+              <div class="label">Total Jenis Material</div>
+              <div class="val" id="stat-types">0</div>
+              <div class="sub">Tercatat di proyek ini</div>
             </div>
             <div class="stat-card">
               <div class="label">Mutasi Hari Ini</div>
               <div class="val" id="stat-today">0</div>
+              <div class="sub">Stok masuk & keluar</div>
             </div>
             <div class="stat-card">
-              <div class="label">Hadir</div>
+              <div class="label">Pekerja Hadir</div>
               <div class="val" id="stat-hadir">0/0</div>
+              <div class="sub">Absensi hari ini</div>
             </div>
             <div class="stat-card">
-              <div class="label">Stok Minimum</div>
-              <div class="val" id="stat-alerts">0</div>
+              <div class="label">Perlu Dipesan</div>
+              <div class="val" id="stat-alerts" style="color:var(--warning);">0</div>
+              <div class="sub">Stok di bawah batas</div>
             </div>
           </div>
 
           <div class="grid-2">
             <div class="card">
-              <div class="section-head" style="margin-top:0;"><h3>Stok Minimum</h3></div>
+              <div class="section-head" style="margin-top:0;">
+                <h3>Material Perlu Dipesan (<span class="active-project-label"></span>)</h3>
+                <button class="btn btn-dark btn-sm" onclick="goToOrderNewMaterial()">+ Order Baru</button>
+              </div>
               <div id="alerts-box"></div>
             </div>
             <div class="card">
               <div class="section-head" style="margin-top:0;">
-                <h3>Absensi Hari Ini</h3>
-                <button class="btn btn-soft btn-sm" onclick="switchTab('attendance')">Kelola</button>
+                <h3>Ringkasan Absensi Hari Ini</h3>
+                <button class="btn btn-soft btn-sm" onclick="switchTab('attendance')">Lihat Detail</button>
               </div>
               <div id="absen-summary"></div>
             </div>
@@ -378,7 +468,7 @@
 
           <div class="section-head">
             <h3>Foto Progres Terbaru</h3>
-            <button class="btn btn-soft btn-sm" onclick="switchTab('attendance')">Semua</button>
+            <button class="btn btn-soft btn-sm" onclick="switchTab('attendance')">Semua Foto</button>
           </div>
           <div id="dashboard-photo-grid" class="grid-photos"></div>
         </section>
@@ -387,6 +477,9 @@
         <section id="tab-transactions" class="hidden">
           <div class="grid-2">
             <div class="card">
+              <div class="section-head" style="margin-top:0;">
+                <h3>Daftar Material (<span class="active-project-label"></span>)</h3>
+              </div>
               <div class="toggle-row">
                 <button id="btn-in" class="toggle-btn active" onclick="setTxType('IN')">Stok Masuk</button>
                 <button id="btn-out" class="toggle-btn" onclick="setTxType('OUT')">Stok Keluar</button>
@@ -394,41 +487,84 @@
               <div class="mat-grid" id="material-cards"></div>
             </div>
 
-            <div class="card">
-              <div class="section-head" style="margin-top:0;"><h3>Input Mutasi</h3></div>
-              <div class="form-group">
-                <label>Material</label>
-                <input id="tx-material-name" class="input" type="text" placeholder="Pilih material" readonly />
+            <div>
+              <div class="card">
+                <div class="section-head" style="margin-top:0;"><h3>Catat Mutasi Material</h3></div>
+                <div class="form-group">
+                  <label>Material Dipilih</label>
+                  <input id="tx-material-name" class="input" type="text" placeholder="Klik kartu material di sebelah kiri" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Jumlah</label>
+                  <input id="tx-qty" class="input" type="number" min="1" placeholder="0" />
+                </div>
+                <div class="form-group">
+                  <label>Keterangan</label>
+                  <input id="tx-note" class="input" type="text" placeholder="Contoh: Kiriman toko / dipakai Lt.2" />
+                </div>
+                <button class="btn btn-dark" onclick="submitTransaction()">Simpan Mutasi</button>
               </div>
-              <div class="form-group">
-                <label>Jumlah</label>
-                <input id="tx-qty" class="input" type="number" min="1" placeholder="0" />
+
+              <!-- ORDER / TAMBAH MATERIAL BARU YANG BELUM ADA -->
+              <div class="card" id="new-material-card">
+                <div class="section-head" style="margin-top:0;"><h3>Order / Tambah Material Baru</h3></div>
+                <div class="form-group">
+                  <label>Nama Material</label>
+                  <input id="new-mat-name" class="input" type="text" placeholder="Contoh: Besi Hollow 4x4" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+                  <div class="form-group">
+                    <label>Jumlah Awal</label>
+                    <input id="new-mat-stock" class="input" type="number" min="0" value="0" />
+                  </div>
+                  <div class="form-group">
+                    <label>Batas Min.</label>
+                    <input id="new-mat-min" class="input" type="number" min="1" value="10" />
+                  </div>
+                  <div class="form-group">
+                    <label>Satuan</label>
+                    <input id="new-mat-unit" class="input" type="text" placeholder="Batang / Zak" value="Pcs" />
+                  </div>
+                </div>
+                <button class="btn btn-soft" style="border-color:var(--primary); color:var(--primary);" onclick="addNewMaterial()">+ Tambahkan & Order Material</button>
               </div>
-              <div class="form-group">
-                <label>Keterangan</label>
-                <input id="tx-note" class="input" type="text" placeholder="Opsional" />
-              </div>
-              <button class="btn btn-dark" onclick="submitTransaction()">Simpan</button>
             </div>
+          </div>
+
+          <div class="section-head"><h3>Riwayat Mutasi Hari Ini</h3></div>
+          <div class="card table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Jam</th>
+                  <th>Material</th>
+                  <th>Tipe</th>
+                  <th>Jumlah</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody id="field-tx-today-body"></tbody>
+            </table>
           </div>
         </section>
 
         <!-- ABSENSI & FOTO -->
         <section id="tab-attendance" class="hidden">
-          <div class="grid-2">
+          <!-- TAMPILAN INPUT (KHUSUS SITE PROYEK) -->
+          <div id="attendance-field-view" class="grid-2">
             <div class="card">
               <div class="section-head" style="margin-top:0;">
-                <h3>Absensi (<span id="today-label"></span>)</h3>
+                <h3>Absensi Harian (<span id="today-label"></span>)</h3>
               </div>
               <div style="display:flex; gap:8px; margin-bottom:12px;">
-                <input id="worker-name" class="input" type="text" placeholder="Nama pekerja" />
+                <input id="worker-name" class="input" type="text" placeholder="Nama pekerja" onkeydown="if(event.key==='Enter') addWorker()" />
                 <select id="worker-role" class="select" style="max-width:110px;">
                   <option value="Mandor">Mandor</option>
                   <option value="Tukang">Tukang</option>
                   <option value="Kenek">Kenek</option>
                   <option value="MEP">MEP</option>
                 </select>
-                <button class="btn btn-dark btn-sm" onclick="addWorker()">Tambah</button>
+                <button type="button" class="btn btn-dark btn-sm" onclick="addWorker()">Tambah</button>
               </div>
               <div id="worker-list"></div>
             </div>
@@ -437,7 +573,7 @@
               <div class="section-head" style="margin-top:0;"><h3>Dokumentasi Harian</h3></div>
               <div class="form-group">
                 <label>Proyek</label>
-                <input id="log-project" class="input" type="text" placeholder="Nama proyek" />
+                <input id="log-project" class="input" type="text" readonly />
               </div>
               <div class="form-group">
                 <label>Lantai / Area</label>
@@ -452,11 +588,41 @@
                 <input id="log-photo" class="input" type="file" accept="image/*" onchange="previewPhoto(event)" />
                 <img id="photo-preview" class="photo-preview hidden" alt="Preview" />
               </div>
-              <button class="btn btn-dark" onclick="saveDailyWorkLog()">Simpan</button>
+              <button type="button" class="btn btn-dark" onclick="saveDailyWorkLog()">Simpan</button>
             </div>
           </div>
 
-          <div class="section-head"><h3>Riwayat Foto</h3></div>
+          <!-- TAMPILAN REKAP MINGGUAN (KHUSUS SITE KANTOR) -->
+          <div id="attendance-office-view" class="hidden">
+            <div class="card">
+              <div class="section-head" style="margin-top:0;">
+                <div>
+                  <h3 style="margin-bottom:2px;">Rekap Absensi Mingguan — <span class="active-project-label"></span></h3>
+                  <div id="week-range-label" style="font-size:12px; color:var(--muted);"></div>
+                </div>
+                <div class="week-nav">
+                  <button class="btn btn-soft btn-sm" onclick="changeWeek(-1)">&larr; Sebelumnya</button>
+                  <button class="btn btn-soft btn-sm" onclick="resetWeek()">Minggu Ini</button>
+                  <button class="btn btn-soft btn-sm" onclick="changeWeek(1)">Berikutnya &rarr;</button>
+                  <button class="btn btn-dark btn-sm" onclick="exportWeeklyAttendanceCSV()">Export CSV</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead id="weekly-att-head"></thead>
+                  <tbody id="weekly-att-body"></tbody>
+                </table>
+              </div>
+              <div style="margin-top:10px; font-size:11px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap;">
+                <span><span class="badge badge-in">H</span> Hadir</span>
+                <span><span class="badge badge-warn">I</span> Izin</span>
+                <span><span class="badge badge-out">A</span> Alpa</span>
+                <span><span class="badge badge-muted">-</span> Belum Diabsen</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head"><h3>Riwayat Foto (<span class="active-project-label"></span>)</h3></div>
           <div id="work-log-list" class="grid-photos"></div>
         </section>
 
@@ -483,7 +649,7 @@
             </div>
           </div>
 
-          <div class="section-head"><h3>Riwayat per Material</h3></div>
+          <div class="section-head"><h3>Riwayat per Material (<span class="active-project-label"></span>)</h3></div>
           <div id="material-accumulation-box" class="grid-2"></div>
 
           <div class="section-head"><h3>Log Mutasi</h3></div>
@@ -515,65 +681,169 @@
   </div>
 
   <script>
-    const DEFAULT_MATERIALS = [
-      { id: 'MAT-001', name: 'Cement', stock: 45, min: 20, unit: 'Sak' },
-      { id: 'MAT-014', name: 'Reinforcement Steel', stock: 12, min: 15, unit: 'Batang' },
-      { id: 'MAT-022', name: 'Red Bricks', stock: 200, min: 300, unit: 'Pcs' },
-      { id: 'MAT-033', name: 'Sand', stock: 4, min: 5, unit: 'M3' },
-    ];
-
-    const DEFAULT_TRANSACTIONS = [
-      {
-        id: 1, date: new Date().toISOString().split('T')[0], time: '08:00',
-        materialId: 'MAT-022', materialName: 'Red Bricks', type: 'IN',
-        qty: 200, unit: 'Pcs', note: 'Stok awal'
-      }
-    ];
-
-    const DEFAULT_WORKERS = [
-      { id: 1, name: 'Budi Santoso', role: 'Mandor' },
-      { id: 2, name: 'Andi Wijaya', role: 'Tukang' },
-      { id: 3, name: 'Dedi Kurniawan', role: 'MEP' },
-      { id: 4, name: 'Rizal Pratama', role: 'Kenek' },
-    ];
-
-    const DEFAULT_SCHEDULE = [
-      { week: 'M1', phase: 'Persiapan & Galian', target: 10, actual: 10 },
-      { week: 'M2', phase: 'Pondasi & Sloof', target: 25, actual: 24 },
-      { week: 'M3', phase: 'Struktur Kolom Lt.1', target: 45, actual: 38 },
-      { week: 'M4', phase: 'Pasang Bata & MEP', target: 65, actual: 56 },
-      { week: 'M5', phase: 'Dak & Struktur Lt.2', target: 85, actual: null },
-      { week: 'M6', phase: 'Finishing', target: 100, actual: null },
-    ];
-
     const todayStr = () => new Date().toISOString().split('T')[0];
 
-    let materials = JSON.parse(localStorage.getItem('ci_materials_v5')) || DEFAULT_MATERIALS;
-    let transactions = JSON.parse(localStorage.getItem('ci_transactions_v5')) || DEFAULT_TRANSACTIONS;
-    let workers = JSON.parse(localStorage.getItem('ci_workers_v5')) || DEFAULT_WORKERS;
-    let attendance = JSON.parse(localStorage.getItem('ci_attendance_v5')) || {};
-    let workLogs = JSON.parse(localStorage.getItem('ci_worklogs_v5')) || [];
-    let schedule = JSON.parse(localStorage.getItem('ci_schedule_v5')) || DEFAULT_SCHEDULE;
+    function createDefaultProjectData(name, picName = 'Belum diatur', picRole = 'Site Manager', picPhone = '-') {
+      return {
+        name,
+        pic: { name: picName, role: picRole, phone: picPhone },
+        materials: [
+          { id: 'MAT-001', name: 'Semen Portland', stock: 45, min: 20, unit: 'Zak' },
+          { id: 'MAT-002', name: 'Besi Beton Ulir D12', stock: 12, min: 15, unit: 'Batang' },
+          { id: 'MAT-003', name: 'Bata Merah', stock: 200, min: 300, unit: 'Buah' },
+          { id: 'MAT-004', name: 'Pasir Cor', stock: 4, min: 5, unit: 'M3' },
+          { id: 'MAT-005', name: 'Batu Split', stock: 8, min: 4, unit: 'M3' },
+          { id: 'MAT-006', name: 'Kayu Kaso 4x6', stock: 60, min: 25, unit: 'Batang' },
+          { id: 'MAT-007', name: 'Triplek 9mm', stock: 14, min: 10, unit: 'Lembar' },
+          { id: 'MAT-008', name: 'Paku 7 cm', stock: 12, min: 5, unit: 'Kg' },
+          { id: 'MAT-009', name: 'Pipa PVC 3 Inch', stock: 18, min: 10, unit: 'Batang' },
+          { id: 'MAT-010', name: 'Kabel NYM 2x1.5', stock: 3, min: 5, unit: 'Roll' },
+          { id: 'MAT-011', name: 'Cat Tembok Dasar', stock: 6, min: 4, unit: 'Pail' },
+          { id: 'MAT-012', name: 'Keramik Lantai 40x40', stock: 25, min: 15, unit: 'Dus' },
+        ],
+        transactions: [
+          {
+            id: 1, date: todayStr(), time: '08:00',
+            materialId: 'MAT-003', materialName: 'Bata Merah', type: 'IN',
+            qty: 200, unit: 'Buah', note: 'Stok awal'
+          }
+        ],
+        workers: [
+          { id: 1, name: 'Budi Santoso', role: 'Mandor' },
+          { id: 2, name: 'Andi Wijaya', role: 'Tukang' },
+          { id: 3, name: 'Dedi Kurniawan', role: 'MEP' },
+          { id: 4, name: 'Rizal Pratama', role: 'Kenek' },
+        ],
+        attendance: {},
+        workLogs: [],
+        schedule: [
+          { week: 'M1', phase: 'Persiapan & Galian', target: 10, actual: 10 },
+          { week: 'M2', phase: 'Pondasi & Sloof', target: 25, actual: 24 },
+          { week: 'M3', phase: 'Struktur Kolom Lt.1', target: 45, actual: 38 },
+          { week: 'M4', phase: 'Pasang Bata & MEP', target: 65, actual: 56 },
+          { week: 'M5', phase: 'Dak & Struktur Lt.2', target: 85, actual: null },
+          { week: 'M6', phase: 'Finishing', target: 100, actual: null },
+        ]
+      };
+    }
+
+    const STORAGE_KEY = 'ci_multiproject_v7';
+    let store = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!store || !store.projects || Object.keys(store.projects).length === 0) {
+      store = {
+        activeProjectId: 'proj-hkbp',
+        projects: {
+          'proj-hkbp': createDefaultProjectData('Aula HKBP TMII', 'Dimas Pratama', 'Site Manager', '0812-3456-7890'),
+          'proj-sekolah': createDefaultProjectData('Sekolah Swet', 'Eko Nasutyo', 'Pengawas Lapangan', '0813-9876-5432')
+        }
+      };
+    }
+
+    function getActiveProject() {
+      if (!store.projects[store.activeProjectId]) {
+        store.activeProjectId = Object.keys(store.projects)[0];
+      }
+      const p = store.projects[store.activeProjectId];
+      if (!p.pic) p.pic = { name: 'Belum diatur', role: 'Site Manager', phone: '-' };
+      return p;
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    }
 
     let currentRole = 'office';
     let currentTxType = 'IN';
     let selectedMatId = null;
     let tempPhotoBase64 = '';
-
-    function saveData() {
-      localStorage.setItem('ci_materials_v5', JSON.stringify(materials));
-      localStorage.setItem('ci_transactions_v5', JSON.stringify(transactions));
-      localStorage.setItem('ci_workers_v5', JSON.stringify(workers));
-      localStorage.setItem('ci_attendance_v5', JSON.stringify(attendance));
-      localStorage.setItem('ci_worklogs_v5', JSON.stringify(workLogs));
-      localStorage.setItem('ci_schedule_v5', JSON.stringify(schedule));
-    }
+    let weekOffset = 0;
 
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.remove('hidden');
       setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function openPicModal() {
+      const proj = getActiveProject();
+      document.getElementById('pic-name-input').value = proj.pic.name === 'Belum diatur' ? '' : proj.pic.name;
+      document.getElementById('pic-role-input').value = proj.pic.role || '';
+      document.getElementById('pic-phone-input').value = proj.pic.phone === '-' ? '' : proj.pic.phone;
+      document.getElementById('pic-modal').classList.remove('hidden');
+    }
+
+    function closePicModal() {
+      document.getElementById('pic-modal').classList.add('hidden');
+    }
+
+    function savePicSettings() {
+      const proj = getActiveProject();
+      const name = document.getElementById('pic-name-input').value.trim() || 'Belum diatur';
+      const role = document.getElementById('pic-role-input').value.trim() || 'Site Manager';
+      const phone = document.getElementById('pic-phone-input').value.trim() || '-';
+      proj.pic = { name, role, phone };
+      saveData();
+      closePicModal();
+      renderProjectSelector();
+      showToast('Data Penanggung Jawab (PIC) diperbarui');
+    }
+
+    function renderProjectSelector() {
+      const sel = document.getElementById('project-select');
+      const entries = Object.entries(store.projects);
+      sel.innerHTML = entries.map(([id, p]) =>
+        `<option value="${id}" ${id === store.activeProjectId ? 'selected' : ''}>${p.name}</option>`
+      ).join('');
+      const active = getActiveProject();
+      document.querySelectorAll('.active-project-label').forEach(el => {
+        el.textContent = active.name;
+      });
+      document.getElementById('topbar-pic-name').textContent = active.pic.name;
+      document.getElementById('dash-pic-name').textContent = active.pic.name;
+      document.getElementById('dash-pic-role').textContent = active.pic.role;
+      document.getElementById('dash-pic-phone').textContent = active.pic.phone;
+      const logProj = document.getElementById('log-project');
+      if (logProj) logProj.value = active.name;
+    }
+
+    function switchProject(projectId) {
+      if (!store.projects[projectId]) return;
+      store.activeProjectId = projectId;
+      selectedMatId = null;
+      document.getElementById('tx-material-name').value = '';
+      saveData();
+      renderProjectSelector();
+      renderAll();
+      showToast(`Beralih ke proyek: ${store.projects[projectId].name}`);
+    }
+
+    function addProjectPrompt() {
+      const name = prompt('Masukkan nama proyek / lokasi baru:');
+      if (!name || !name.trim()) return;
+      const pic = prompt('Masukkan nama Penanggung Jawab (PIC) proyek ini:', 'Site Manager') || 'Belum diatur';
+      const id = 'proj-' + Date.now();
+      store.projects[id] = createDefaultProjectData(name.trim(), pic.trim(), 'Site Manager', '-');
+      store.activeProjectId = id;
+      selectedMatId = null;
+      document.getElementById('tx-material-name').value = '';
+      saveData();
+      renderProjectSelector();
+      renderAll();
+      showToast(`Proyek "${name.trim()}" ditambahkan`);
+    }
+
+    function goToOrderNewMaterial() {
+      if (currentRole === 'office') {
+        currentRole = 'field';
+        applyRoleUI();
+      } else {
+        switchTab('transactions');
+      }
+      setTimeout(() => {
+        const el = document.getElementById('new-mat-name');
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus(); }
+      }, 150);
     }
 
     function pickRole(role) {
@@ -589,6 +859,11 @@
       document.querySelectorAll('.field-only').forEach(el => el.classList.toggle('hidden', isOffice));
       document.getElementById('side-role-title').textContent = isOffice ? 'Site Kantor' : 'Site Proyek';
       document.getElementById('role-pill').textContent = isOffice ? 'Site Kantor' : 'Site Proyek';
+
+      document.getElementById('attendance-office-view').classList.toggle('hidden', !isOffice);
+      document.getElementById('attendance-field-view').classList.toggle('hidden', isOffice);
+
+      renderProjectSelector();
       switchTab(isOffice ? 'control' : 'transactions');
     }
 
@@ -623,14 +898,43 @@
         control: 'Grafik Kontrol',
         dashboard: 'Dashboard',
         transactions: 'Mutasi Material',
-        attendance: 'Absensi & Foto',
+        attendance: currentRole === 'office' ? 'Rekap Absensi & Foto' : 'Absensi & Foto',
         reports: 'Laporan'
       };
       document.getElementById('page-title').textContent = titles[tab];
       renderAll();
     }
 
+    function getWeekDates(offsetWeeks = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToMonday = (day === 0 ? -6 : 1 - day) + (offsetWeeks * 7);
+      const monday = new Date(now);
+      monday.setDate(now.getDate() + diffToMonday);
+
+      const dayNames = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      return dayNames.map((label, idx) => {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + idx);
+        const iso = d.toISOString().split('T')[0];
+        const short = `${d.getDate()}/${d.getMonth() + 1}`;
+        return { label, iso, short };
+      });
+    }
+
+    function changeWeek(delta) {
+      weekOffset += delta;
+      renderAttendance();
+    }
+
+    function resetWeek() {
+      weekOffset = 0;
+      renderAttendance();
+    }
+
     function renderControlChart() {
+      const proj = getActiveProject();
+      const schedule = proj.schedule;
       const lastActualIdx = [...schedule].map((s, i) => s.actual !== null && s.actual !== '' ? i : -1).filter(i => i >= 0).pop();
       const latest = lastActualIdx >= 0 ? schedule[lastActualIdx] : { week: '-', target: 0, actual: 0 };
       const dev = latest.actual - latest.target;
@@ -697,7 +1001,7 @@
       document.getElementById('schedule-table-body').innerHTML = schedule.map((s, i) => {
         const hasVal = s.actual !== null && s.actual !== '';
         const d = hasVal ? s.actual - s.target : null;
-        let badge = `<span class="badge" style="background:var(--soft); color:var(--muted);">-</span>`;
+        let badge = `<span class="badge badge-muted">-</span>`;
         if (hasVal) {
           if (d >= 0) badge = `<span class="badge badge-in">Sesuai</span>`;
           else if (d >= -5) badge = `<span class="badge badge-warn">Waspada</span>`;
@@ -717,46 +1021,49 @@
     }
 
     function saveScheduleInputs() {
+      const proj = getActiveProject();
       document.querySelectorAll('.sch-target').forEach(inp => {
-        schedule[inp.dataset.idx].target = Math.min(100, Math.max(0, parseInt(inp.value) || 0));
+        proj.schedule[inp.dataset.idx].target = Math.min(100, Math.max(0, parseInt(inp.value) || 0));
       });
       document.querySelectorAll('.sch-actual').forEach(inp => {
-        schedule[inp.dataset.idx].actual = inp.value === '' ? null : Math.min(100, Math.max(0, parseInt(inp.value) || 0));
+        proj.schedule[inp.dataset.idx].actual = inp.value === '' ? null : Math.min(100, Math.max(0, parseInt(inp.value) || 0));
       });
       saveData();
       renderControlChart();
-      showToast('Data disimpan');
+      showToast('Data progres disimpan');
     }
 
     function resetScheduleData() {
-      schedule = JSON.parse(JSON.stringify(DEFAULT_SCHEDULE));
+      const proj = getActiveProject();
+      proj.schedule = createDefaultProjectData(proj.name).schedule;
       saveData();
       renderControlChart();
     }
 
     function renderDashboard() {
+      const proj = getActiveProject();
       const today = todayStr();
-      const todayTx = transactions.filter(tx => tx.date === today);
-      const lowStock = materials.filter(m => m.stock <= m.min);
-      const todayAtt = attendance[today] || {};
-      const hadir = workers.filter(w => todayAtt[w.id] === 'Hadir').length;
-      const izin = workers.filter(w => todayAtt[w.id] === 'Izin').length;
-      const alpa = workers.filter(w => todayAtt[w.id] === 'Alpa').length;
+      const todayTx = proj.transactions.filter(tx => tx.date === today);
+      const lowStock = proj.materials.filter(m => m.stock <= m.min);
+      const todayAtt = proj.attendance[today] || {};
+      const hadir = proj.workers.filter(w => todayAtt[w.id] === 'Hadir').length;
+      const izin = proj.workers.filter(w => todayAtt[w.id] === 'Izin').length;
+      const alpa = proj.workers.filter(w => todayAtt[w.id] === 'Alpa').length;
 
-      document.getElementById('stat-types').textContent = materials.length;
+      document.getElementById('stat-types').textContent = proj.materials.length;
       document.getElementById('stat-today').textContent = todayTx.length;
-      document.getElementById('stat-hadir').textContent = `${hadir}/${workers.length}`;
+      document.getElementById('stat-hadir').textContent = `${hadir}/${proj.workers.length}`;
       document.getElementById('stat-alerts').textContent = lowStock.length;
 
       document.getElementById('alerts-box').innerHTML = lowStock.length === 0
-        ? `<div class="empty">Tidak ada stok di bawah batas minimum.</div>`
+        ? `<div class="empty">Semua stok material masih aman.</div>`
         : lowStock.map(m => `
           <div class="list-item">
             <div>
-              <div class="list-title">${m.name} (${m.id})</div>
-              <div class="list-sub">Sisa: ${m.stock} ${m.unit} / Min: ${m.min} ${m.unit}</div>
+              <div class="list-title">${m.name} <span style="font-weight:400; color:var(--muted);">(${m.id})</span></div>
+              <div class="list-sub">Sisa: <strong style="color:var(--danger);">${m.stock} ${m.unit}</strong> &middot; Minimal: ${m.min} ${m.unit}</div>
             </div>
-            <span class="badge badge-warn">Reorder</span>
+            <span class="badge badge-warn">Perlu Order</span>
           </div>
         `).join('');
 
@@ -765,11 +1072,11 @@
           <div><div style="font-size:20px; font-weight:700; color:var(--success);">${hadir}</div><div style="font-size:11px; color:var(--muted);">Hadir</div></div>
           <div><div style="font-size:20px; font-weight:700; color:var(--warning);">${izin}</div><div style="font-size:11px; color:var(--muted);">Izin</div></div>
           <div><div style="font-size:20px; font-weight:700; color:var(--danger);">${alpa}</div><div style="font-size:11px; color:var(--muted);">Alpa</div></div>
-          <div><div style="font-size:20px; font-weight:700;">${workers.length}</div><div style="font-size:11px; color:var(--muted);">Total</div></div>
+          <div><div style="font-size:20px; font-weight:700;">${proj.workers.length}</div><div style="font-size:11px; color:var(--muted);">Total</div></div>
         </div>
       `;
 
-      document.getElementById('dashboard-photo-grid').innerHTML = workLogs.slice(0, 3).map(log => `
+      document.getElementById('dashboard-photo-grid').innerHTML = proj.workLogs.slice(0, 3).map(log => `
         <div class="card" style="margin-bottom:0;">
           ${log.photo ? `<img src="${log.photo}" class="report-photo" alt="Foto Proyek" />` : ''}
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -790,61 +1097,180 @@
 
     function selectMaterial(id) {
       selectedMatId = id;
-      const mat = materials.find(m => m.id === id);
+      const mat = getActiveProject().materials.find(m => m.id === id);
       document.getElementById('tx-material-name').value = mat ? `${mat.name} (${mat.id})` : '';
       renderMaterialCards();
     }
 
     function renderMaterialCards() {
-      document.getElementById('material-cards').innerHTML = materials.map(m => `
+      const proj = getActiveProject();
+      document.getElementById('material-cards').innerHTML = proj.materials.map(m => `
         <div class="mat-card ${selectedMatId === m.id ? 'active' : ''}" onclick="selectMaterial('${m.id}')">
           <div class="name">${m.name}</div>
           <div class="code">${m.id}</div>
           <div class="stock" style="color:${m.stock <= m.min ? 'var(--danger)' : 'var(--text)'}">${m.stock} ${m.unit}</div>
         </div>
       `).join('');
+
+      const today = todayStr();
+      const todayTxs = proj.transactions.filter(t => t.date === today);
+      const tbody = document.getElementById('field-tx-today-body');
+      if (tbody) {
+        tbody.innerHTML = todayTxs.length === 0
+          ? `<tr><td colspan="5" class="empty">Belum ada mutasi hari ini.</td></tr>`
+          : todayTxs.map(tx => `
+            <tr>
+              <td>${tx.time}</td>
+              <td><strong>${tx.materialName}</strong></td>
+              <td><span class="badge ${tx.type === 'IN' ? 'badge-in' : 'badge-out'}">${tx.type === 'IN' ? 'Masuk' : 'Keluar'}</span></td>
+              <td>${tx.qty} ${tx.unit}</td>
+              <td>${tx.note}</td>
+            </tr>
+          `).join('');
+      }
+    }
+
+    function addNewMaterial() {
+      const nameEl = document.getElementById('new-mat-name');
+      const stockEl = document.getElementById('new-mat-stock');
+      const minEl = document.getElementById('new-mat-min');
+      const unitEl = document.getElementById('new-mat-unit');
+
+      const name = nameEl.value.trim();
+      const stock = parseInt(stockEl.value, 10) || 0;
+      const min = parseInt(minEl.value, 10) || 10;
+      const unit = unitEl.value.trim() || 'Pcs';
+
+      if (!name) {
+        nameEl.focus();
+        return showToast('Masukkan nama material baru');
+      }
+
+      const proj = getActiveProject();
+      const nextNum = String(proj.materials.length + 1).padStart(3, '0');
+      const id = `MAT-${nextNum}`;
+
+      proj.materials.push({ id, name, stock, min, unit });
+      if (stock > 0) {
+        proj.transactions.unshift({
+          id: Date.now(),
+          date: todayStr(),
+          time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          materialId: id,
+          materialName: name,
+          type: 'IN',
+          qty: stock,
+          unit,
+          note: 'Order material baru'
+        });
+      }
+
+      nameEl.value = '';
+      stockEl.value = '0';
+      minEl.value = '10';
+      saveData();
+      renderAll();
+      showToast(`Material "${name}" berhasil ditambahkan`);
     }
 
     function submitTransaction() {
       if (!selectedMatId) return showToast('Pilih material terlebih dahulu');
-      const qty = parseInt(document.getElementById('tx-qty').value);
-      const note = document.getElementById('tx-note').value.trim();
-      if (!qty || qty <= 0) return showToast('Masukkan jumlah yang valid');
-      const mat = materials.find(m => m.id === selectedMatId);
-      if (currentTxType === 'OUT' && mat.stock < qty) return showToast(`Stok tidak cukup (${mat.stock} ${mat.unit})`);
+      const qtyInput = document.getElementById('tx-qty');
+      const noteInput = document.getElementById('tx-note');
+      const qty = parseInt(qtyInput.value, 10);
+      const note = noteInput.value.trim();
+
+      if (isNaN(qty) || qty <= 0) return showToast('Masukkan jumlah yang valid');
+      const proj = getActiveProject();
+      const mat = proj.materials.find(m => m.id === selectedMatId);
+      if (!mat) return showToast('Material tidak ditemukan');
+      if (currentTxType === 'OUT' && mat.stock < qty) {
+        return showToast(`Stok tidak cukup (sisa ${mat.stock} ${mat.unit})`);
+      }
 
       mat.stock = currentTxType === 'IN' ? mat.stock + qty : mat.stock - qty;
-      transactions.unshift({
-        id: Date.now(), date: todayStr(),
+      proj.transactions.unshift({
+        id: Date.now(),
+        date: todayStr(),
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        materialId: mat.id, materialName: mat.name, type: currentTxType, qty, unit: mat.unit, note: note || '-'
+        materialId: mat.id,
+        materialName: mat.name,
+        type: currentTxType,
+        qty,
+        unit: mat.unit,
+        note: note || '-'
       });
+
       saveData();
-      document.getElementById('tx-qty').value = '';
-      document.getElementById('tx-note').value = '';
-      showToast('Mutasi disimpan');
+      qtyInput.value = '';
+      noteInput.value = '';
+      showToast(`Mutasi disimpan: ${currentTxType === 'IN' ? '+' : '-'}${qty} ${mat.unit}`);
       renderAll();
     }
 
     function renderAttendance() {
+      const proj = getActiveProject();
       const today = todayStr();
       document.getElementById('today-label').textContent = today;
-      const todayAtt = attendance[today] || {};
-      document.getElementById('worker-list').innerHTML = workers.map(w => {
-        const status = todayAtt[w.id] || '';
-        return `
-          <div class="list-item">
-            <div><div class="list-title">${w.name}</div><div class="list-sub">${w.role}</div></div>
-            <div class="absen-btns">
-              <button class="absen-btn hadir ${status === 'Hadir' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Hadir')">H</button>
-              <button class="absen-btn izin ${status === 'Izin' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Izin')">I</button>
-              <button class="absen-btn alpa ${status === 'Alpa' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Alpa')">A</button>
-            </div>
-          </div>
-        `;
-      }).join('');
 
-      document.getElementById('work-log-list').innerHTML = workLogs.map(log => `
+      const todayAtt = proj.attendance[today] || {};
+      document.getElementById('worker-list').innerHTML = proj.workers.length === 0
+        ? `<div class="empty">Belum ada pekerja. Tambahkan nama pekerja di atas.</div>`
+        : proj.workers.map(w => {
+            const status = todayAtt[w.id] || '';
+            return `
+              <div class="list-item">
+                <div><div class="list-title">${w.name}</div><div class="list-sub">${w.role}</div></div>
+                <div class="absen-btns">
+                  <button class="absen-btn hadir ${status === 'Hadir' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Hadir')">H</button>
+                  <button class="absen-btn izin ${status === 'Izin' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Izin')">I</button>
+                  <button class="absen-btn alpa ${status === 'Alpa' ? 'active' : ''}" onclick="markAttendance(${w.id}, 'Alpa')">A</button>
+                  <button class="btn btn-danger-soft btn-sm" style="padding:4px 8px; font-size:11px; margin-left:4px;" onclick="deleteWorker(${w.id})" title="Hapus pekerja">Hapus</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      const weekDates = getWeekDates(weekOffset);
+      document.getElementById('week-range-label').textContent =
+        `Periode: ${weekDates[0].iso} s/d ${weekDates[6].iso}`;
+
+      document.getElementById('weekly-att-head').innerHTML = `
+        <tr>
+          <th>Nama Pekerja</th>
+          <th>Peran</th>
+          ${weekDates.map(d => `<th class="week-cell">${d.label}<br/><span style="font-weight:400; color:var(--muted);">${d.short}</span></th>`).join('')}
+          <th class="week-cell">Total H</th>
+          <th class="week-cell">Total I</th>
+          <th class="week-cell">Total A</th>
+        </tr>
+      `;
+
+      document.getElementById('weekly-att-body').innerHTML = proj.workers.length === 0
+        ? `<tr><td colspan="12" class="empty">Belum ada data pekerja.</td></tr>`
+        : proj.workers.map(w => {
+            let countH = 0, countI = 0, countA = 0;
+            const dayCells = weekDates.map(d => {
+              const st = (proj.attendance[d.iso] || {})[w.id];
+              if (st === 'Hadir') { countH++; return `<td class="week-cell"><span class="badge badge-in">H</span></td>`; }
+              if (st === 'Izin') { countI++; return `<td class="week-cell"><span class="badge badge-warn">I</span></td>`; }
+              if (st === 'Alpa') { countA++; return `<td class="week-cell"><span class="badge badge-out">A</span></td>`; }
+              return `<td class="week-cell"><span class="badge badge-muted">-</span></td>`;
+            }).join('');
+
+            return `
+              <tr>
+                <td><strong>${w.name}</strong></td>
+                <td>${w.role}</td>
+                ${dayCells}
+                <td class="week-cell" style="color:var(--success);">${countH}</td>
+                <td class="week-cell" style="color:var(--warning);">${countI}</td>
+                <td class="week-cell" style="color:var(--danger);">${countA}</td>
+              </tr>
+            `;
+          }).join('');
+
+      document.getElementById('work-log-list').innerHTML = proj.workLogs.map(log => `
         <div class="card" style="margin-bottom:0;">
           ${log.photo ? `<img src="${log.photo}" class="report-photo" alt="Foto Proyek" />` : ''}
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
@@ -858,23 +1284,43 @@
     }
 
     function markAttendance(workerId, status) {
+      const proj = getActiveProject();
       const today = todayStr();
-      if (!attendance[today]) attendance[today] = {};
-      attendance[today][workerId] = status;
+      if (!proj.attendance[today]) proj.attendance[today] = {};
+      proj.attendance[today][workerId] = status;
       saveData();
       renderAttendance();
       renderDashboard();
+      showToast(`Absensi disimpan: ${status}`);
     }
 
     function addWorker() {
-      const name = document.getElementById('worker-name').value.trim();
+      const input = document.getElementById('worker-name');
+      const name = input.value.trim();
       const role = document.getElementById('worker-role').value;
-      if (!name) return showToast('Masukkan nama pekerja');
-      workers.push({ id: Date.now(), name, role });
-      document.getElementById('worker-name').value = '';
+      if (!name) {
+        input.focus();
+        return showToast('Masukkan nama pekerja terlebih dahulu');
+      }
+      const proj = getActiveProject();
+      proj.workers.push({ id: Date.now(), name, role });
+      input.value = '';
       saveData();
       renderAttendance();
-      showToast('Pekerja ditambahkan');
+      renderDashboard();
+      showToast(`Pekerja "${name}" ditambahkan`);
+    }
+
+    function deleteWorker(workerId) {
+      const proj = getActiveProject();
+      const target = proj.workers.find(w => w.id === workerId);
+      if (!target) return;
+      if (!confirm(`Hapus "${target.name}" dari daftar pekerja proyek ini?`)) return;
+      proj.workers = proj.workers.filter(w => w.id !== workerId);
+      saveData();
+      renderAttendance();
+      renderDashboard();
+      showToast(`Pekerja "${target.name}" dihapus`);
     }
 
     function previewPhoto(event) {
@@ -891,22 +1337,27 @@
     }
 
     function saveDailyWorkLog() {
-      const project = document.getElementById('log-project').value.trim();
+      const proj = getActiveProject();
       const floor = document.getElementById('log-floor').value.trim();
       const work = document.getElementById('log-work').value.trim();
-      if (!project || !floor || !work) return showToast('Lengkapi proyek, lantai, dan pekerjaan');
+      if (!floor || !work) return showToast('Lengkapi lantai dan ringkasan pekerjaan');
 
-      workLogs.unshift({
-        id: Date.now(), date: todayStr(),
+      proj.workLogs.unshift({
+        id: Date.now(),
+        date: todayStr(),
         time: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-        project, floor, work, photo: tempPhotoBase64
+        project: proj.name,
+        floor,
+        work,
+        photo: tempPhotoBase64
       });
-      try { saveData(); } catch (err) {
+      try {
+        saveData();
+      } catch (err) {
         showToast('Memori penuh, gunakan foto lebih kecil');
-        workLogs.shift();
+        proj.workLogs.shift();
         return;
       }
-      document.getElementById('log-project').value = '';
       document.getElementById('log-floor').value = '';
       document.getElementById('log-work').value = '';
       document.getElementById('log-photo').value = '';
@@ -916,29 +1367,51 @@
       renderAll();
     }
 
-    function renderReports() {
-      const fSelect = document.getElementById('filter-material');
-      if (fSelect.options.length === 1) {
-        materials.forEach(m => {
-          const opt = document.createElement('option');
-          opt.value = m.id;
-          opt.textContent = `${m.name} (${m.id})`;
-          fSelect.appendChild(opt);
+    function exportWeeklyAttendanceCSV() {
+      const proj = getActiveProject();
+      const weekDates = getWeekDates(weekOffset);
+      const header = ['Proyek', 'PIC', 'Nama Pekerja', 'Peran', ...weekDates.map(d => `${d.label} (${d.iso})`), 'Total Hadir', 'Total Izin', 'Total Alpa'];
+      const rows = proj.workers.map(w => {
+        let h = 0, i = 0, a = 0;
+        const statuses = weekDates.map(d => {
+          const st = (proj.attendance[d.iso] || {})[w.id] || '-';
+          if (st === 'Hadir') h++;
+          else if (st === 'Izin') i++;
+          else if (st === 'Alpa') a++;
+          return st;
         });
-      }
+        return [proj.name, proj.pic.name, w.name, w.role, ...statuses, h, i, a];
+      });
+      const csv = [header, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `rekap-absensi-${proj.name.replace(/\s+/g, '-')}-${weekDates[0].iso}.csv`;
+      a.click();
+    }
+
+    function renderReports() {
+      const proj = getActiveProject();
+      const fSelect = document.getElementById('filter-material');
+      const prevVal = fSelect.value || 'ALL';
+      fSelect.innerHTML = `<option value="ALL">Semua</option>` + proj.materials.map(m =>
+        `<option value="${m.id}" ${m.id === prevVal ? 'selected' : ''}>${m.name} (${m.id})</option>`
+      ).join('');
+
       const fDate = document.getElementById('filter-date').value;
       const fMat = fSelect.value;
-      const filtered = transactions.filter(tx => {
+      const filtered = proj.transactions.filter(tx => {
         if (fDate && tx.date !== fDate) return false;
         if (fMat !== 'ALL' && tx.materialId !== fMat) return false;
         return true;
       });
 
       const accBox = document.getElementById('material-accumulation-box');
-      const targetMats = fMat === 'ALL' ? materials : materials.filter(m => m.id === fMat);
+      const targetMats = fMat === 'ALL' ? proj.materials : proj.materials.filter(m => m.id === fMat);
       let accHtml = '';
       targetMats.forEach(m => {
-        const matTxs = transactions.filter(t => t.materialId === m.id && (!fDate || t.date === fDate)).slice().reverse();
+        const matTxs = proj.transactions.filter(t => t.materialId === m.id && (!fDate || t.date === fDate)).slice().reverse();
         if (matTxs.length === 0) return;
         let runningTotal = 0, totalIn = 0, totalOut = 0;
         const rowsHtml = matTxs.map((t, idx) => {
@@ -957,7 +1430,7 @@
           <div class="card" style="margin-bottom:0;">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
               <strong style="font-size:13px;">${m.name} (${m.id})</strong>
-              <span class="badge" style="background:var(--soft); color:var(--text);">In: ${totalIn} | Out: ${totalOut}</span>
+              <span class="badge" style="background:var(--soft); color:var(--text);">Masuk: ${totalIn} | Keluar: ${totalOut}</span>
             </div>
             ${rowsHtml}
             <div class="total-strip"><span>Total Akhir</span><span>${runningTotal} ${m.unit}</span></div>
@@ -973,7 +1446,7 @@
             <td>${tx.date} ${tx.time}</td>
             <td>${tx.materialId}</td>
             <td><strong>${tx.materialName}</strong></td>
-            <td><span class="badge ${tx.type === 'IN' ? 'badge-in' : 'badge-out'}">${tx.type}</span></td>
+            <td><span class="badge ${tx.type === 'IN' ? 'badge-in' : 'badge-out'}">${tx.type === 'IN' ? 'Masuk' : 'Keluar'}</span></td>
             <td>${tx.qty} ${tx.unit}</td>
             <td>${tx.note}</td>
           </tr>
@@ -987,19 +1460,21 @@
     }
 
     function exportCSV() {
-      if (transactions.length === 0) return showToast('Belum ada data');
-      const header = ['Tanggal', 'Jam', 'Kode', 'Material', 'Tipe', 'Jumlah', 'Satuan', 'Catatan'];
-      const rows = transactions.map(t => [t.date, t.time, t.materialId, t.materialName, t.type, t.qty, t.unit, t.note]);
+      const proj = getActiveProject();
+      if (proj.transactions.length === 0) return showToast('Belum ada data');
+      const header = ['Proyek', 'PIC', 'Tanggal', 'Jam', 'Kode', 'Material', 'Tipe', 'Jumlah', 'Satuan', 'Catatan'];
+      const rows = proj.transactions.map(t => [proj.name, proj.pic.name, t.date, t.time, t.materialId, t.materialName, t.type === 'IN' ? 'Masuk' : 'Keluar', t.qty, t.unit, t.note]);
       const csv = [header, ...rows].map(r => r.join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `laporan-material-${todayStr()}.csv`;
+      a.download = `laporan-material-${proj.name.replace(/\s+/g, '-')}-${todayStr()}.csv`;
       a.click();
     }
 
     function renderAll() {
+      renderProjectSelector();
       renderControlChart();
       renderDashboard();
       renderMaterialCards();
